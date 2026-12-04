@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Add services
 builder.Services.AddControllers();
 
 builder.Services.AddDbContext<StoreContext>(options =>
@@ -13,11 +13,25 @@ builder.Services.AddDbContext<StoreContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
+// Enable CORS
+builder.Services.AddCors();
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// Configure CORS middleware
+app.UseCors(options =>
+{
+    options.AllowAnyHeader()
+           .AllowAnyMethod()
+           .WithOrigins("https://localhost:5173", "http://localhost:5173", "http://localhost:3000", "https://localhost:3000");
+});
+
+// Map controllers
 app.MapControllers();
 
+// Initialize database
 new DbInitializer().InitDb(app);
 
 app.Run();
+
+
