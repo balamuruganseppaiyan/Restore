@@ -1,28 +1,16 @@
 
-import { useState } from "react";
-import type { Product } from "../../models/product";
+import { useFetchProductsQuery } from "./catalogApi";
 import ProductList from "./ProductList";
 
-
 export default function Catalog() {
-    const [products, setProducts] = useState<Product[]>([]);
 
-    useEffect(() => {
-            fetch("https://localhost:5001/api/products")
-                .then(response => response.json())
-                .then(data => setProducts(data))
-            
-        }, []);
-    
+    const { data, isLoading, error } = useFetchProductsQuery();
+
+    if (isLoading) return <h3>Loading products...</h3>;
+
+    if (error) return <h3>Error loading products</h3>;
+
     return (
-        <>
-            <ProductList products={products} />
-
-            
-        </>
-    )
+        <ProductList products={data ?? []} />
+    );
 }
-function useEffect(arg0: () => void, arg1: never[]) {
-    throw new Error("Function not implemented.");
-}
-

@@ -1,62 +1,26 @@
 
-import { useState } from "react";
-
-import {
-    Box,
-    Container,
-    ThemeProvider,
-    CssBaseline,
-    createTheme
-} from "@mui/material";
+import { useSelector } from "react-redux";
+import { Container } from "@mui/material";
 
 import NavBar from "./NavBar";
-import { Outlet } from "@mui/icons-material";
+import Catalog from "../../features/catalog/Catalog";
+
+import type { RootState } from "../store/store";
 
 function App() {
+    const darkMode = useSelector(
+        (state: RootState) => state.ui.darkMode
+    );
 
-    const [darkmode, setDarkmode] = useState(false);
-
-    const palletetype = darkmode ? "dark" : "light";
-
-    const theme = createTheme({
-        palette: {
-            mode: palletetype,
-            background: {
-                default: palletetype === "light"
-                    ? "#eaeaea"
-                    : "#121212"
-            }
-        }
-    });
-
-    const toggleDarkMode = () => {
-        setDarkmode(!darkmode);
-    }
-
-    
     return (
-        <ThemeProvider theme={theme}>
-            <CssBaseline />
+        <div className={darkMode ? "dark-mode" : "light-mode"}>
+            <NavBar />
 
-            <NavBar toggleDarkMode={toggleDarkMode} darkmode={darkmode} />
-
-            <Box
-                sx={{
-                    minHeight: "100vh",
-                    background: darkmode
-                        ? "radial-gradient(circle, #1e3aba, #111b27)"
-                        : "radial-gradient(circle, #baecf9, #f0f9ff)",
-                    py: 6
-                }}
-            >
-                <Container maxWidth="xl" sx={{ mt: 8 }}>
-                    <Outlet />
-                </Container>
-            </Box>
-        </ThemeProvider>
+            <Container maxWidth="xl" sx={{ mt: 14 }}>
+                <Catalog />
+            </Container>
+        </div>
     );
 }
 
 export default App;
-
-

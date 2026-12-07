@@ -4,34 +4,42 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services
+// Add controllers
 builder.Services.AddControllers();
 
+// Configure SQLite database
 builder.Services.AddDbContext<StoreContext>(options =>
 {
     options.UseSqlite(
         builder.Configuration.GetConnectionString("DefaultConnection"));
 });
 
-// Enable CORS
-builder.Services.AddCors();
+// Configure CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ReactClient", policy =>
+    {
+        policy.AllowAnyHeader()
+              .AllowAnyMethod()
+              .WithOrigins(
+                  "http://localhost:3000",
+                  "https://localhost:3000",
+                  "http://localhost:5173",
+                  "https://localhost:5173"
+              );
+    });
+});
 
 var app = builder.Build();
 
-// Configure CORS middleware
-app.UseCors(options =>
-{
-    options.AllowAnyHeader()
-           .AllowAnyMethod()
-           .WithOrigins("https://localhost:5173", "http://localhost:5173", "http://localhost:3000", "https://localhost:3000");
-});
+// Enable CORS
+app.UseCors("ReactClient");
 
-// Map controllers
+// Map API controllers
 app.MapControllers();
 
 // Initialize database
 new DbInitializer().InitDb(app);
 
 app.Run();
-
 

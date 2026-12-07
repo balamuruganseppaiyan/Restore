@@ -1,91 +1,79 @@
-
 import {
     AppBar,
     Toolbar,
     Typography,
     Box,
     Button,
-    List,
-    ListItem,
     IconButton
 } from "@mui/material";
 
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
-import { NavLink } from "react-router-dom";
+import DarkModeIcon from "@mui/icons-material/DarkMode";
+import LightModeIcon from "@mui/icons-material/LightMode";
 
-// Common styles for all navigation links
-const navStyles = {
-    color: "inherit",
-    textDecoration: "none",
-
-    "&:hover": {
-        color: "grey.500",
-    },
-
-    "&.active": {
-        color: "#BAECF9",
-    },
-};
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { toggleDarkMode } from "../store/uiSlice";
 
 export default function NavBar() {
+
+    const dispatch = useAppDispatch();
+
+    const darkMode = useAppSelector(
+        (state) => state.ui.darkMode
+    );
+
+    const handleDarkMode = () => {
+        dispatch(toggleDarkMode());
+    };
+
     return (
         <AppBar position="fixed">
-            <Toolbar
-                sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                }}
-            >
-                {/* Left section */}
-                <Box sx={{ display: "flex", alignItems: "center" }}>
-                    <IconButton
-                        size="large"
-                        edge="start"
-                        color="inherit"
-                    >
+            <Toolbar>
+
+                <Typography
+                    variant="h6"
+                    component="div"
+                    sx={{ flexGrow: 1, fontWeight: "bold" }}
+                >
+                    RE-STORE
+                </Typography>
+
+                <Box
+                    sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 2
+                    }}
+                >
+                    <Button color="inherit">
+                        Home
+                    </Button>
+
+                    <Button color="inherit">
+                        Catalog
+                    </Button>
+
+                    <Button color="inherit">
+                        About
+                    </Button>
+
+                    <IconButton color="inherit">
                         <ShoppingCartIcon />
                     </IconButton>
 
-                    <Typography
-                        variant="h6"
-                        component={NavLink}
-                        to="/"
-                        sx={navStyles}
+                    <IconButton
+                        color="inherit"
+                        onClick={handleDarkMode}
                     >
-                        Re-Store
-                    </Typography>
-                </Box>
+                        {darkMode ? (
+                            <LightModeIcon />
+                        ) : (
+                            <DarkModeIcon />
+                        )}
+                    </IconButton>
 
-                {/* Middle section */}
-                <Box sx={{ display: "flex", alignItems: "center" }}>
-                    <List sx={{ display: "flex", flexDirection: "row" }}>
-                        {[
-                            { title: "Catalog", path: "/catalog" },
-                            { title: "About", path: "/about" },
-                            { title: "Contact", path: "/contact" },
-                        ].map((item) => (
-                            <ListItem key={item.title} sx={{ width: "auto" }}>
-                                <Typography
-                                    component={NavLink}
-                                    to={item.path}
-                                    sx={navStyles}
-                                >
-                                    {item.title}
-                                </Typography>
-                            </ListItem>
-                        ))}
-                    </List>
-                </Box>
-
-                {/* Right section */}
-                <Box sx={{ display: "flex", alignItems: "center" }}>
-                    <Button color="inherit">Login</Button>
-                    <Button color="inherit">Register</Button>
                 </Box>
             </Toolbar>
         </AppBar>
     );
 }
-
-
