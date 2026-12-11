@@ -6,7 +6,7 @@ interface UiState {
 }
 
 const initialState: UiState = {
-    darkMode: false
+    darkMode: false,
 };
 
 const uiSlice = createSlice({
@@ -15,8 +15,8 @@ const uiSlice = createSlice({
     reducers: {
         toggleDarkMode: (state) => {
             state.darkMode = !state.darkMode;
-        }
-    }
+        },
+    },
 });
 
 export const { toggleDarkMode } = uiSlice.actions;

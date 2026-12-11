@@ -12,7 +12,7 @@ import {
 } from "@mui/material";
 
 import { useParams } from "react-router-dom";
-import { useFetchProductDetailsQuery } from "./catalogApi";
+import { useFetchProductDetailsQuery } from "../catalog/catalogApi";
 
 export default function ProductDetails() {
 

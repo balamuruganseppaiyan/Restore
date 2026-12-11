@@ -1,3 +1,4 @@
+
 namespace API.Entities;
 
 public class Product
@@ -17,6 +18,4 @@ public class Product
     public required string Brand { get; set; }
 
     public int QuantityInStock { get; set; }
-
 }
-  

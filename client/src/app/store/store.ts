@@ -1,17 +1,16 @@
 
 import { configureStore } from "@reduxjs/toolkit";
-
-import { catalogApi } from "../../features/catalog/catalogApi";
+import { baseApi } from "../api/baseApi";
 import uiReducer from "./uiSlice";
 
 export const store = configureStore({
     reducer: {
-        [catalogApi.reducerPath]: catalogApi.reducer,
-        ui: uiReducer
+        [baseApi.reducerPath]: baseApi.reducer,
+        ui: uiReducer,
     },
 
     middleware: (getDefaultMiddleware) =>
-        getDefaultMiddleware().concat(catalogApi.middleware)
+        getDefaultMiddleware().concat(baseApi.middleware),
 });
 
 export type RootState = ReturnType<typeof store.getState>;

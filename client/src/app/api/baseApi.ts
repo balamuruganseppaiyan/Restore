@@ -1,48 +1,37 @@
 
-import {
-    fetchBaseQuery,
-    type FetchArgs,
-    type BaseQueryApi
-} from "@reduxjs/toolkit/query/react";
+import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { router } from "../routes/Routes";
 
-import { startLoading, stopLoading } from "../layout/uiSlice";
 
-// Base URL
-const customBaseQuery = fetchBaseQuery({
-    baseUrl: "https://localhost:5001/api"
+const baseQuery = fetchBaseQuery({
+    baseUrl: "https://localhost:5001/api/",
 });
 
-// Delay function
-const sleep = () =>
-    new Promise(resolve => setTimeout(resolve, 1000));
-
-// Base query with error handling
-export const baseQueryWithErrorHandling = async (
-    args: string | FetchArgs,
-    api: BaseQueryApi,
-    extraOptions: object
+const baseQueryWithErrorHandling: typeof baseQuery = async (
+    args,
+    api,
+    extraOptions
 ) => {
+    const result = await baseQuery(args, api, extraOptions);
 
-    api.dispatch(startLoading());
+    if (result.error?.status === 404) {
+        router.navigate("/not-found");
+    }
 
-    await sleep();
-
-    const result = await customBaseQuery(
-        args,
-        api,
-        extraOptions
-    );
-
-    api.dispatch(stopLoading());
-
-    if (result.error) {
-        const { status, data } = result.error;
-
-        console.log({
-            status,
-            data
+    if (result.error?.status === 500) {
+        router.navigate("/server-error", {
+            state: {
+                error: result.error.data,
+            },
         });
     }
 
     return result;
 };
+
+export const baseApi = createApi({
+    reducerPath: "api",
+    baseQuery: baseQueryWithErrorHandling,
+    tagTypes: ["Products"],
+    endpoints: () => ({}),
+});

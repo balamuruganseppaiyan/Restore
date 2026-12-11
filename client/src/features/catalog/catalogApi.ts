@@ -1,31 +1,22 @@
 
-import { createApi } from "@reduxjs/toolkit/query/react";
-import { fetchBaseQuery } from "@reduxjs/toolkit/query";
-
+import { baseApi } from "../../app/api/baseApi";
 import type { Product } from "../../app/models/Products";
 
-export const catalogApi = createApi({
-    reducerPath: "catalogApi",
-
-    baseQuery: fetchBaseQuery({
-        baseUrl: "https://localhost:5001/api/"
-    }),
-
-    tagTypes: ["Products"],
-
+export const catalogApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         fetchProducts: builder.query<Product[], void>({
             query: () => "products",
-            providesTags: ["Products"]
+            providesTags: ["Products"],
         }),
 
         fetchProductDetails: builder.query<Product, number>({
-            query: (id) => `products/${id}`
-        })
-    })
+            query: (id) => `products/${id}`,
+            providesTags: ["Products"],
+        }),
+    }),
 });
 
 export const {
     useFetchProductsQuery,
-    useFetchProductDetailsQuery
+    useFetchProductDetailsQuery,
 } = catalogApi;
