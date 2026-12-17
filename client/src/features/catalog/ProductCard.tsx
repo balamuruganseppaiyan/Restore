@@ -9,12 +9,15 @@ import {
 } from "@mui/material";
 
 import type { Product } from "../../app/models/Products";
-
+import { Link } from "react-router-dom";
+import { currencyFormat } from "../../lib/util";
+import { useAddBasketItemMutation } from "../basket/basketApi";
 type Props = {
     product: Product;
 };
 
 export default function ProductCard({ product }: Props) {
+    const [addBasketItem, { isLoading }] = useAddBasketItemMutation();
 
     if (!product) {
         return null;
@@ -60,12 +63,17 @@ export default function ProductCard({ product }: Props) {
                     color="primary"
                     sx={{ mt: 1 }}
                 >
-                    ${(product.price / 100).toFixed(2)}
+                    {currencyFormat(product.price)}
                 </Typography>
             </CardContent>
 
             <CardActions>
-                <Button variant="contained" size="small">
+                <Button
+                    disabled={isLoading}
+                    onClick={() => addBasketItem({ product, quantity: 1 })}
+                    variant="contained"
+                    size="small"
+                >
                     Add to cart
                 </Button>
 

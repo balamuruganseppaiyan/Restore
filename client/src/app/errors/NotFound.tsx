@@ -1,16 +1,25 @@
-import { Container, Typography, Button } from "@mui/material";
+
+import { Box, Typography, Button } from "@mui/material";
 import { Link } from "react-router-dom";
 
 export default function NotFound() {
     return (
-        <Container sx={{ mt: 5, textAlign: "center" }}>
-            <Typography variant="h3">
+        <Box sx={{ textAlign: "center", mt: 8 }}>
+            <Typography variant="h3" gutterBottom>
                 404 - Page Not Found
             </Typography>
 
-            <Button component={Link} to="/" variant="contained" sx={{ mt: 3 }}>
-                Go Home
+            <Typography sx={{ mb: 3 }}>
+                Sorry, the page you are looking for does not exist.
+            </Typography>
+
+            <Button
+                component={Link}
+                to="/"
+                variant="contained"
+            >
+                Go to Home
             </Button>
-        </Container>
+        </Box>
     );
 }

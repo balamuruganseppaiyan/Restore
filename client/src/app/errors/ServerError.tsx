@@ -1,47 +1,26 @@
 
-
-import { Container, Paper, Typography, Divider } from "@mui/material";
-import { useLocation } from "react-router";
-
-interface ServerErrorData {
-    title?: string;
-    detail?: string;
-    status?: number;
-}
+import { Box, Typography, Button } from "@mui/material";
+import { Link } from "react-router-dom";
 
 export default function ServerError() {
-    const location = useLocation();
-
-    const state = location.state as {
-        error?: ServerErrorData;
-    } | null;
-
-    const error = state?.error;
-
     return (
-        <Container component={Paper} sx={{ p: 4 }}>
-            {error ? (
-                <>
-                    <Typography
-                        gutterBottom
-                        variant="h3"
-                        sx={{ px: 4, pt: 2 }}
-                        color="secondary"
-                    >
-                        {error.title}
-                    </Typography>
+        <Box sx={{ textAlign: "center", mt: 8 }}>
+            <Typography variant="h3" gutterBottom>
+                Server Error
+            </Typography>
 
-                    <Divider />
+            <Typography sx={{ mb: 3 }}>
+                Something went wrong on the server.
+                Please try again later.
+            </Typography>
 
-                    <Typography variant="body1" sx={{ p: 4 }}>
-                        {error.detail}
-                    </Typography>
-                </>
-            ) : (
-                <Typography variant="h5" gutterBottom>
-                    Server Error
-                </Typography>
-            )}
-        </Container>
+            <Button
+                component={Link}
+                to="/"
+                variant="contained"
+            >
+                Go to Home
+            </Button>
+        </Box>
     );
 }

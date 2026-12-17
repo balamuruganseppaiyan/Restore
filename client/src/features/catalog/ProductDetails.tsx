@@ -8,41 +8,113 @@ import {
     TableBody,
     TableRow,
     TableCell,
-    Paper
+    Paper,
+    TextField,
+    Button
 } from "@mui/material";
 
 import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+
 import { useFetchProductDetailsQuery } from "../catalog/catalogApi";
+
+import {
+    useAddBasketItemMutation,
+    useFetchBasketQuery,
+    useRemoveBasketItemMutation
+} from "../basket/basketApi";
 
 export default function ProductDetails() {
 
-    // Get product ID from URL
     const { id } = useParams();
 
-    // Fetch individual product
+    const [removeBasketItem] = useRemoveBasketItemMutation();
+    const [addBasketItem] = useAddBasketItemMutation();
+
+    const { data: basket } = useFetchBasketQuery();
+
+    const item = basket?.items.find(
+        x => x.productId === +id!
+    );
+
+    const [quantity, setQuantity] = useState(0);
+
+    useEffect(() => {
+        if (item) {
+            setQuantity(item.quantity);
+        } else {
+            setQuantity(0);
+        }
+    }, [item]);
+
     const {
         data: product,
         isLoading
     } = useFetchProductDetailsQuery(id ? +id : 0);
 
-    // Loading condition
-    if (!product || isLoading) {
-        return <div>Loading...</div>;
+    const handleUpdateBasket = () => {
+
+        if (!product) return;
+
+        const updatedQuantity = item
+            ? Math.abs(quantity - item.quantity)
+            : quantity;
+
+        if (!item || quantity > item.quantity) {
+
+            addBasketItem({
+                product,
+                quantity: updatedQuantity
+            });
+
+        } else {
+
+            removeBasketItem({
+                productId: product.id,
+                quantity: updatedQuantity
+            });
+
+        }
+    };
+
+    const handleInputChange = (
+        event: React.ChangeEvent<HTMLInputElement>
+    ) => {
+
+        const value = +event.currentTarget.value;
+
+        if (value >= 0) {
+            setQuantity(value);
+        }
+    };
+
+    if (isLoading) {
+        return <Typography>Loading product...</Typography>;
     }
 
-    // Product information
+    if (!product) {
+        return <Typography>Product not found.</Typography>;
+    }
+
     const productDetails = [
         { label: "Name", value: product.name },
         { label: "Description", value: product.description },
         { label: "Type", value: product.type },
         { label: "Brand", value: product.brand },
-        { label: "Quantity in stock", value: product.quantityInStock }
+        {
+            label: "Quantity in stock",
+            value: product.quantityInStock
+        }
     ];
 
     return (
-        <Grid2 container spacing={6} maxWidth="lg" sx={{ mx: "auto" }}>
+        <Grid2
+            container
+            spacing={6}
+            maxWidth="lg"
+            sx={{ mx: "auto" }}
+        >
 
-            {/* Product Image */}
             <Grid2 size={6}>
                 <img
                     src={product.pictureUrl}
@@ -51,7 +123,6 @@ export default function ProductDetails() {
                 />
             </Grid2>
 
-            {/* Product Details */}
             <Grid2 size={6}>
 
                 <Typography variant="h3">
@@ -65,14 +136,14 @@ export default function ProductDetails() {
                 </Typography>
 
                 <TableContainer component={Paper}>
-                    <Table sx={{
-                        "& td": {
-                            fontSize: "1rem"
-                        }
-                    }}>
-
+                    <Table
+                        sx={{
+                            "& td": {
+                                fontSize: "1rem"
+                            }
+                        }}
+                    >
                         <TableBody>
-
                             {productDetails.map((detail, index) => (
                                 <TableRow key={index}>
                                     <TableCell>
@@ -84,10 +155,32 @@ export default function ProductDetails() {
                                     </TableCell>
                                 </TableRow>
                             ))}
-
                         </TableBody>
                     </Table>
                 </TableContainer>
+
+                <TextField
+                    type="number"
+                    label="Quantity in basket"
+                    fullWidth
+                    value={quantity}
+                    onChange={handleInputChange}
+                    sx={{ mt: 3 }}
+                    inputProps={{ min: 0 }}
+                />
+
+                <Button
+                    onClick={handleUpdateBasket}
+                    disabled={
+                        quantity === item?.quantity ||
+                        (!item && quantity === 0)
+                    }
+                    variant="contained"
+                    fullWidth
+                    sx={{ mt: 2 }}
+                >
+                    {item ? "Update Quantity" : "Add to Basket"}
+                </Button>
 
             </Grid2>
 
